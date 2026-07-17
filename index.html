@@ -1,0 +1,2267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phần Mềm Mô Phỏng Dự Toán Kế Toán Quản Trị</title>
+    <style>
+        :root {
+            --primary-red: #D32F2F;
+            --primary-blue: #1976D2;
+            --primary-yellow: #FBC02D;
+            --light-yellow: #FFF9C4;
+            --light-blue: #E3F2FD;
+            --light-red: #FFEBEE;
+            --dark-gray: #333333;
+            --border-color: #BDBDBD;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: #F5F5F5;
+            color: var(--dark-gray);
+            padding: 15px;
+        }
+
+        header {
+            background-color: var(--primary-red);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            border-bottom: 4px solid var(--primary-yellow);
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+
+        header h1 {
+            font-size: 22px;
+            text-transform: uppercase;
+        }
+
+        header p {
+            font-size: 13px;
+            margin-top: 5px;
+            color: var(--light-yellow);
+        }
+
+        /* Thống nhất Menu Tabs */
+        .tabs-container {
+            display: flex;
+            flex-wrap: wrap;
+            background-color: var(--primary-blue);
+            padding: 5px 5px 0 5px;
+            border-radius: 4px 4px 0 0;
+            gap: 2px;
+        }
+
+        .tab-btn {
+            background-color: #0D47A1;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+            border-radius: 4px 4px 0 0;
+            transition: all 0.2s;
+        }
+
+        .tab-btn:hover {
+            background-color: var(--primary-yellow);
+            color: black;
+        }
+
+        .tab-btn.active {
+            background-color: #FFFFFF;
+            color: var(--primary-blue);
+            border-bottom: 3px solid var(--primary-yellow);
+        }
+
+        /* Khung nội dung */
+        .tab-content {
+            display: none;
+            background-color: white;
+            border: 1px solid var(--border-color);
+            border-top: none;
+            padding: 20px;
+            border-radius: 0 0 4px 4px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        h2 {
+            color: var(--primary-red);
+            border-bottom: 2px solid var(--primary-yellow);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            text-transform: uppercase;
+        }
+
+        /* Form styling */
+        .form-group {
+            margin-bottom: 12px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+
+        .form-group input, .form-group select {
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 13px;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 5px rgba(25, 118, 210, 0.3);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 15px;
+        }
+
+        /* Button chung */
+        .btn-group {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button.btn-action {
+            padding: 10px 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            text-transform: uppercase;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .btn-blue {
+            background-color: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-blue:hover {
+            background-color: #1565C0;
+        }
+
+        .btn-yellow {
+            background-color: var(--primary-yellow);
+            color: black;
+        }
+
+        .btn-yellow:hover {
+            background-color: #FBC02D;
+        }
+
+        .btn-red {
+            background-color: var(--primary-red);
+            color: white;
+        }
+
+        .btn-red:hover {
+            background-color: #B71C1C;
+        }
+
+        /* Định dạng bảng dữ liệu */
+        .table-responsive {
+            overflow-x: auto;
+            margin-top: 15px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        th {
+            background-color: var(--primary-blue);
+            color: white;
+            font-weight: bold;
+            border: 1px solid var(--border-color);
+            padding: 8px;
+            text-align: center;
+        }
+
+        td {
+            border: 1px solid var(--border-color);
+            padding: 6px 8px;
+            text-align: right;
+        }
+
+        td.text-left {
+            text-align: left;
+            font-weight: bold;
+        }
+
+        tr:nth-child(even) td {
+            background-color: #F9F9F9;
+        }
+
+        .input-cell {
+            width: 80px;
+            padding: 4px;
+            border: 1px solid var(--primary-yellow);
+            text-align: right;
+            border-radius: 3px;
+            font-size: 12px;
+        }
+
+        /* Kết quả báo cáo */
+        .report-output {
+            margin-top: 20px;
+            border: 2px dashed var(--primary-red);
+            padding: 15px;
+            background-color: #FAFAFA;
+            border-radius: 4px;
+        }
+
+        .report-header {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+
+        .report-title {
+            color: var(--primary-red);
+            font-size: 16px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        /* CSS tối ưu in ấn PDF */
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #tab11, #tab11 * {
+                visibility: visible;
+            }
+            #t11_print_area, #t11_print_area * {
+                visibility: visible;
+            }
+            .tabs-container, header, .form-group, .btn-group {
+                display: none !important;
+            }
+            #t11_print_area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                border: none !important;
+                background-color: white;
+                padding: 0;
+            }
+            th {
+                background-color: #1976D2 !important;
+                color: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>PHẦN MỀM MÔ PHỎNG DỰ TOÁN KHOA HỌC QUẢN TRỊ</h1>
+        <p>Công cụ thực hành nghiệp vụ Lập Hệ Thống Dự Toán Sản Xuất Kinh Doanh cho Sinh Viên</p>
+        <p>Phần mềm do GV Nguyễn Khánh Dương phát triển</p>
+
+    </header>
+
+    <div class="tabs-container">
+        <button class="tab-btn active" onclick="switchTab(1)">Tab 1: TT Chung</button>
+        <button class="tab-btn" onclick="switchTab(2)">Tab 2: DT Tiêu Thụ</button>
+        <button class="tab-btn" onclick="switchTab(3)">Tab 3: DT Sản Xuất</button>
+        <button class="tab-btn" onclick="switchTab(4)">Tab 4: DT NVLTT</button>
+        <button class="tab-btn" onclick="switchTab(5)">Tab 5: DT Nhân Công</button>
+        <button class="tab-btn" onclick="switchTab(6)">Tab 6: DT Chi Phí SXC</button>
+        <button class="tab-btn" onclick="switchTab(7)">Tab 7: DT CPBH & QLDN</button>
+        <button class="tab-btn" onclick="switchTab(8)">Tab 8: DT Tiền</button>
+        <button class="tab-btn" onclick="switchTab(9)">Tab 9: KQKD</button>
+        <button class="tab-btn" onclick="switchTab(10)">Tab 10: BCĐTC</button>
+        <button class="tab-btn" onclick="switchTab(11)">Tab 11: Báo Cáo</button>
+    </div>
+
+    <!-- TAB 1: THÔNG TIN CHUNG -->
+    <div id="tab1" class="tab-content active">
+        <h2>Thông Tin Sinh Viên & Doanh Nghiệp Thực Tập</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Họ và tên sinh viên:</label>
+                <input type="text" id="sv_ten" value="Nguyễn Văn A">
+            </div>
+            <div class="form-group">
+                <label>Mã số sinh viên (MSSV):</label>
+                <input type="text" id="sv_mssv" value="SV123456">
+            </div>
+            <div class="form-group">
+                <label>Tên Doanh nghiệp giả định:</label>
+                <input type="text" id="dn_ten" value="Công ty TNHH An Phú">
+            </div>
+            <div class="form-group">
+                <label>Địa chỉ doanh nghiệp:</label>
+                <input type="text" id="dn_diachi" value="123 Đường Ba Tháng Hai, Quận 10, TP.HCM">
+            </div>
+        </div>
+        <div style="margin-top: 15px; padding: 10px; background-color: var(--light-yellow); border-left: 5px solid var(--primary-yellow); font-size: 13px;">
+            <strong>Hướng dẫn:</strong> Sinh viên nhập đầy đủ thông tin cá nhân và tên đơn vị thực hành mô phỏng trước khi thực hiện lập dự toán tại các tab kế tiếp.
+        </div>
+    </div>
+
+    <!-- TAB 2: DỰ TOÁN TIÊU THỤ SẢN PHẨM -->
+    <div id="tab2" class="tab-content">
+        <h2>Dự Toán Tiêu Thụ Sản Phẩm & Lịch Thu Tiền</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Tên sản phẩm:</label>
+                <input type="text" id="t2_tensp" value="Sản phẩm T">
+            </div>
+            <div class="form-group">
+                <label>Lựa chọn chu kỳ dự toán:</label>
+                <select id="t2_chuky" onchange="changeChuKyTab2()">
+                    <option value="quy">Theo Quý (Quý 1 -> Quý 4)</option>
+                    <option value="thang">Theo Tháng (Tháng 1 -> Tháng 12)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Đơn giá bán dự kiến (đồng):</label>
+                <input type="number" id="t2_dongia" value="200000">
+            </div>
+            <div class="form-group">
+                <label>Thuế suất GTGT (%):</label>
+                <input type="number" id="t2_vat" value="10">
+            </div>
+            <div class="form-group">
+                <label>Nợ phải thu khách hàng kỳ trước chuyển sang (đồng):</label>
+                <input type="number" id="t2_no_ky_truoc" value="300000000">
+            </div>
+            <div class="form-group">
+                <label>Tỷ lệ thu ngay trong kỳ phát sinh (%):</label>
+                <input type="number" id="t2_tyle_thungay" value="60">
+            </div>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <label style="font-weight: bold; font-size:13px;">Nhập lượng tiêu thụ kế hoạch từng kỳ:</label>
+            <div id="t2_soluong_inputs" class="table-responsive">
+                <!-- Tải bảng nhập lượng tiêu thụ qua script -->
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-action btn-blue" onclick="tinhDuToanTab2()">[Lập dự toán]</button>
+            <button class="btn-action btn-yellow" onclick="chuyenSangTab11('tab2_baocao')">[Lập báo cáo]</button>
+        </div>
+
+        <div id="t2_output" class="report-output" style="display: none;">
+            <!-- Render kết quả động tại đây -->
+        </div>
+    </div>
+
+    <!-- TAB 3: DỰ TOÁN SẢN XUẤT -->
+    <div id="tab3" class="tab-content">
+        <h2>Dự Toán Sản Xuất Thành Phẩm</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Lấy số liệu tiêu thụ từ Tab 2?</label>
+                <select id="t3_lay_solieu" onchange="toggleT3Input()">
+                    <option value="co">Có - Đồng bộ tự động từ Tab 2</option>
+                    <option value="khong">Không - Nhập số liệu mới hoàn toàn</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Định mức tồn cuối kỳ (% nhu cầu kỳ tiếp theo):</label>
+                <div style="display: flex; gap:5px;">
+                    <input type="number" id="t3_tyle_ton_cuoi" value="20" style="flex: 1;">
+                    <select id="t3_loai_ton_cuoi" style="width: 80px;">
+                        <option value="percent">%</option>
+                        <option value="sanpham">SP</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Số lượng sản phẩm tồn đầu kỳ đầu tiên (Quý 1 / Tháng 1):</label>
+                <input type="number" id="t3_ton_dau_nam" value="400">
+            </div>
+            <div class="form-group">
+                <label>Số lượng sản phẩm tồn cuối kỳ cuối cùng (Quý 4 / Tháng 12):</label>
+                <input type="number" id="t3_ton_cuoi_nam" value="500">
+            </div>
+        </div>
+
+        <div id="t3_nhap_tay_container" style="display: none; margin-top: 15px;">
+            <label style="font-weight: bold; font-size:13px;">Nhập lượng sản phẩm tiêu thụ độc lập:</label>
+            <div id="t3_soluong_inputs" class="table-responsive"></div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-action btn-blue" onclick="tinhDuToanTab3()">[Lập dự toán]</button>
+            <button class="btn-action btn-yellow" onclick="chuyenSangTab11('tab3_baocao')">[Lập báo cáo]</button>
+        </div>
+
+        <div id="t3_output" class="report-output" style="display: none;">
+            <!-- Render kết quả động -->
+        </div>
+    </div>
+
+    <!-- TAB 4: DỰ TOÁN NGUYÊN VẬT LIỆU TRỰC TIẾP -->
+    <div id="tab4" class="tab-content">
+        <h2>Dự Toán Nguyên Vật Liệu Trực Tiếp & Lịch Chi Trả</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Lấy lượng sản xuất từ Tab 3?</label>
+                <select id="t4_lay_solieu" onchange="toggleT4Input()">
+                    <option value="co">Có - Đồng bộ từ Tab 3</option>
+                    <option value="khong">Không - Tự nhập lượng cần sản xuất</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Định mức hao phí NVL (kg/SP):</label>
+                <input type="number" step="0.1" id="t4_dinh_muc_nvl" value="1">
+            </div>
+            <div class="form-group">
+                <label>Định mức giá mua NVL (đồng/kg):</label>
+                <input type="number" id="t4_dongia_nvl" value="100000">
+            </div>
+            <div class="form-group">
+                <label>Thuế suất GTGT mua NVL (%):</label>
+                <input type="number" id="t4_vat_nvl" value="10">
+            </div>
+            <div class="form-group">
+                <label>Lượng tồn NVL đầu kỳ thứ nhất (kg):</label>
+                <input type="number" id="t4_ton_nvl_dau" value="260">
+            </div>
+            <div class="form-group">
+                <label>Lượng tồn NVL cuối kỳ cuối cùng (kg):</label>
+                <input type="number" id="t4_ton_nvl_cuoi" value="320">
+            </div>
+            <div class="form-group">
+                <label>Tồn kho NVL cuối mỗi kỳ (% nhu cầu kỳ kế tiếp):</label>
+                <input type="number" id="t4_tyle_ton_nvl" value="10">
+            </div>
+            <div class="form-group">
+                <label>Nợ phải trả người bán đầu năm chuyển sang (đồng):</label>
+                <input type="number" id="t4_no_dau_nam" value="74000000">
+            </div>
+            <div class="form-group">
+                <label>Tỷ lệ thanh toán ngay trong kỳ mua (%):</label>
+                <input type="number" id="t4_tyle_tra_ngay" value="60">
+            </div>
+        </div>
+
+        <div id="t4_nhap_tay_container" style="display: none; margin-top: 15px;">
+            <label style="font-weight: bold; font-size:13px;">Nhập lượng sản phẩm cần sản xuất độc lập:</label>
+            <div id="t4_sanxuat_inputs" class="table-responsive"></div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-action btn-blue" onclick="tinhDuToanTab4()">[Lập dự toán]</button>
+            <button class="btn-action btn-yellow" onclick="chuyenSangTab11('tab4_baocao')">[Lập báo cáo]</button>
+        </div>
+
+        <div id="t4_output" class="report-output" style="display: none;"></div>
+    </div>
+
+    <!-- TAB 5: DỰ TOÁN NHÂN CÔNG TRỰC TIẾP -->
+    <div id="tab5" class="tab-content">
+        <h2>Dự Toán Chi Phí Nhân Công Trực Tiếp</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Định mức thời gian lao động (giờ/SP):</label>
+                <input type="number" step="0.1" id="t5_dinh_muc_tg" value="1">
+            </div>
+            <div class="form-group">
+                <label>Đơn giá giờ công lao động (đồng/giờ):</label>
+                <input type="number" id="t5_dongia_cong" value="50000">
+            </div>
+            <div class="form-group">
+                <label>Tỷ lệ các khoản trích theo lương của DN nộp (%):</label>
+                <input type="number" step="0.1" id="t5_trich_luong" value="23.5">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-action btn-blue" onclick="tinhDuToanTab5()">[Lập dự toán]</button>
+            <button class="btn-action btn-yellow" onclick="chuyenSangTab11('tab5_baocao')">[Lập báo cáo]</button>
+        </div>
+
+        <div id="t5_output" class="report-output" style="display: none;"></div>
+    </div>
+
+    <!-- TAB 6: DỰ TOÁN CHI PHÍ SẢN XUẤT CHUNG -->
+    <div id="tab6" class="tab-content">
+        <h2>Dự Toán Chi Phí Sản Xuất Chung</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Đơn giá phân bổ biến phí SXC (đồng/giờ LĐTT):</label>
+                <input type="number" id="t6_dongia_bienphi" value="20000">
+            </div>
+            <div class="form-group">
+                <label>Định phí SXC phát sinh mỗi kỳ (đồng/kỳ):</label>
+                <input type="number" id="t6_dinhphi_sxc" value="100000000">
+            </div>
+            <div class="form-group">
+                <label>Trong đó: Khấu hao TSCĐ không bằng tiền (đồng/kỳ):</label>
+                <input type="number" id="t6_khauhao" value="60000000">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-action btn-blue" onclick="tinhDuToanTab6()">[Lập dự toán]</button>
+            <button class="btn-action btn-yellow" onclick="chuyenSangTab11('tab6_baocao')">[Lập báo cáo]</button>
+        </div>
+
+        <div id="t6_output" class="report-output" style="display: none;"></div>
+    </div>
+
+    <!-- TAB 7: DỰ TOÁN CHI PHÍ BÁN HÀNG VÀ QUẢN LÝ DOANH NGHIỆP -->
+    <div id="tab7" class="tab-content">
+        <h2>Dự Toán Chi Phí Bán Hàng & Quản Lý Doanh Nghiệp</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Đơn giá phân bổ biến phí BH & QLDN (đồng/SP tiêu thụ):</label>
+                <input type="number" id="t7_dongia_bienphi" value="20000">
+            </div>
+        </div>
+
+        <div style="margin-top: 15px;">
+            <h3 style="font-size: 14px; margin-bottom: 8px; color: var(--primary-blue);">Định phí BH & QLDN phát sinh mỗi kỳ:</h3>
+            <div class="table-responsive">
+                <table id="t7_dinhphi_table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50%;">Khoản mục định phí</th>
+                            <th style="width: 35%;">Số tiền mỗi kỳ (đồng)</th>
+                            <th style="width: 15%;">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><input type="text" value="Quảng cáo" style="width:100%; padding:4px;"></td>
+                            <td><input type="number" value="20000000" style="width:100%; padding:4px; text-align:right;"></td>
+                            <td style="text-align: center;"><button class="btn-action btn-red" style="padding: 2px 6px; font-size:11px;" onclick="deleteRowT7(this)">Xóa</button></td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" value="Lương nhân viên" style="width:100%; padding:4px;"></td>
+                            <td><input type="number" value="50000000" style="width:100%; padding:4px; text-align:right;"></td>
+                            <td style="text-align: center;"><button class="btn-action btn-red" style="padding: 2px 6px; font-size:11px;" onclick="deleteRowT7(this)">Xóa</button></td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" value="Khấu hao TSCĐ (không chi tiền)" style="width:100%; padding:4px;"></td>
+                            <td><input type="number" value="70000000" style="width:100%; padding:4px; text-align:right;"></td>
+                            <td style="text-align: center;"><button class="btn-action btn-red" style="padding: 2px 6px; font-size:11px;" onclick="deleteRowT7(this)">Xóa</button></td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" value="Thuê tài sản" style="width:100%; padding:4px;"></td>
+                            <td><input type="number" value="40000000" style="width:100%; padding:4px; text-align:right;"></td>
+                            <td style="text-align: center;"><button class="btn-action btn-red" style="padding: 2px 6px; font-size:11px;" onclick="deleteRowT7(this)">Xóa</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <button class="btn-action btn-yellow" style="margin-top:8px; padding:6px 12px;" onclick="addRowT7()">+ Thêm khoản mục định phí</button>
+        </div>
+
+        <div class="btn-group" style="margin-top: 15px;">
+            <button class="btn-action btn-blue" onclick="tinhDuToanTab7()">[Lập dự toán]</button>
+            <button class="btn-action btn-yellow" onclick="chuyenSangTab11('tab7_baocao')">[Lập báo cáo]</button>
+        </div>
+
+        <div id="t7_output" class="report-output" style="display: none;"></div>
+    </div>
+
+    <!-- TAB 8: DỰ TOÁN TIỀN -->
+    <div id="tab8" class="tab-content">
+        <h2>Dự Toán Cân Đối Thu Chi Tiền</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Tiền tồn đầu năm (đồng):</label>
+                <input type="number" id="t8_ton_dau" value="400000000">
+            </div>
+            <div class="form-group">
+                <label>Yêu cầu tồn quỹ cuối mỗi kỳ tối thiểu (đồng):</label>
+                <input type="number" id="t8_ton_toithieu" value="100000000">
+            </div>
+            <div class="form-group">
+                <label>Lãi suất vay ngắn hạn (%/kỳ):</label>
+                <input type="number" step="0.1" id="t8_laisuat" value="2">
+            </div>
+        </div>
+
+        <!-- Thu chi bổ sung ngoài hệ thống dự toán chi phí -->
+        <div class="grid-2" style="margin-top:15px;">
+            <div>
+                <h3 style="font-size: 13px; color: var(--primary-blue); margin-bottom:5px;">Khoản thu khác bằng tiền (mỗi kỳ):</h3>
+                <table id="t8_thu_table">
+                    <thead><tr><th>Khoản thu</th><th>Số tiền (đồng)</th><th>Hành động</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+                <button class="btn-action btn-yellow" style="padding: 3px 8px; margin-top:5px; font-size:11px;" onclick="addRowT8('t8_thu_table')">+ Thêm thu</button>
+            </div>
+            <div>
+                <h3 style="font-size: 13px; color: var(--primary-red); margin-bottom:5px;">Khoản chi khác bằng tiền (mỗi kỳ):</h3>
+                <table id="t8_chi_table">
+                    <thead><tr><th>Khoản chi</th><th>Số tiền (đồng)</th><th>Hành động</th></tr></thead>
+                    <tbody></tbody>
+                </table>
+                <button class="btn-action btn-yellow" style="padding: 3px 8px; margin-top:5px; font-size:11px;" onclick="addRowT8('t8_chi_table')">+ Thêm chi</button>
+            </div>
+        </div>
+
+        <div class="btn-group" style="margin-top: 15px;">
+            <button class="btn-action btn-blue" onclick="tinhDuToanTab8()">[Lập dự toán]</button>
+            <button class="btn-action btn-yellow" onclick="chuyenSangTab11('tab8_baocao')">[Lập báo cáo]</button>
+        </div>
+
+        <div id="t8_output" class="report-output" style="display: none;"></div>
+    </div>
+
+    <!-- TAB 9: DỰ TOÁN KẾT QUẢ HOẠT ĐỘNG KINH DOANH -->
+    <div id="tab9" class="tab-content">
+        <h2>Dự Toán Báo Cáo Kết Quả Hoạt Động Kinh Doanh</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label>Thuế suất Thuế Thu Nhập Doanh Nghiệp TNDN (%):</label>
+                <input type="number" id="t9_thuesuat_tndn" value="20">
+            </div>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-action btn-blue" onclick="tinhDuToanTab9()">[Lập dự toán]</button>
+            <button class="btn-action btn-yellow" onclick="chuyenSangTab11('tab9_baocao')">[Lập báo cáo]</button>
+        </div>
+
+        <div id="t9_output" class="report-output" style="display: none;"></div>
+    </div>
+
+    <!-- TAB 10: DỰ TOÁN BẢNG CÂN ĐỐI TÀI CHÍNH -->
+    <div id="tab10" class="tab-content">
+        <h2>Dự Toán Bảng Cân Đối Tài Chính (Kế Toán) Dự Kiến</h2>
+        <div style="background-color: var(--light-blue); padding: 10px; margin-bottom: 15px; border-radius: 4px; font-size:13px;">
+            Các chỉ tiêu đầu kỳ cố định dựa trên số dư từ niên độ trước chuyển sang và sẽ biến động tương ứng theo các hoạt động mua bán, thu chi tiền trong năm kế hoạch.
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-action btn-blue" onclick="tinhDuToanTab10()">[Lập dự toán]</button>
+            <button class="btn-action btn-yellow" onclick="chuyenSangTab11('tab10_baocao')">[Lập báo cáo]</button>
+        </div>
+
+        <div id="t10_output" class="report-output" style="display: none;"></div>
+    </div>
+
+    <!-- TAB 11: BÁO CÁO TỔNG HỢP -->
+    <div id="tab11" class="tab-content">
+        <h2>Trung Tâm Xuất Báo Cáo Nghiệp Vụ</h2>
+        <div class="form-group" style="max-width: 400px;">
+            <label>Chọn nội dung báo cáo cần hiển thị và in:</label>
+            <select id="t11_select_report" onchange="hienThiBaoCaoDaChon()">
+                <option value="">-- Vui lòng chọn loại báo cáo --</option>
+                <option value="tab2_baocao">Báo cáo dự toán tiêu thụ & Lịch thu tiền (Tab 2)</option>
+                <option value="tab3_baocao">Báo cáo dự toán sản xuất (Tab 3)</option>
+                <option value="tab4_baocao">Báo cáo dự toán nguyên vật liệu & Lịch chi trả (Tab 4)</option>
+                <option value="tab5_baocao">Báo cáo dự toán nhân công trực tiếp (Tab 5)</option>
+                <option value="tab6_baocao">Báo cáo dự toán chi phí sản xuất chung (Tab 6)</option>
+                <option value="tab7_baocao">Báo cáo dự toán chi phí BH & QLDN (Tab 7)</option>
+                <option value="tab8_baocao">Báo cáo dự toán dòng tiền mặt (Tab 8)</option>
+                <option value="tab9_baocao">Báo cáo dự kiến kết quả kinh doanh (Tab 9)</option>
+                <option value="tab10_baocao">Báo cáo dự toán Bảng cân đối kế toán (Tab 10)</option>
+            </select>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn-action btn-red" onclick="inBaoCaoPDF()">Xuất In PDF / Bản In</button>
+        </div>
+
+        <div id="t11_print_area" style="margin-top: 25px; min-height: 200px; border:1px solid #ddd; padding: 20px; background-color: #fff;">
+            <p style="color: gray; text-align: center; font-style: italic;">Nội dung báo cáo chuẩn hóa sẽ hiển thị tại đây khi được kích hoạt lập báo cáo.</p>
+        </div>
+    </div>
+
+    <script>
+        // Khởi tạo các biến chứa toàn bộ dữ liệu cấu trúc dự toán
+        let CK = 'quy'; // quy hoặc thang
+        let soKy = 4;
+        let kyNames = ['Quý 1', 'Quý 2', 'Quý 3', 'Quý 4', 'Cả năm'];
+
+        // Cấu trúc dữ liệu toàn cục lưu kết quả tính toán liên kết
+        let duLieuDuToan = {
+            t2: null,
+            t3: null,
+            t4: null,
+            t5: null,
+            t6: null,
+            t7: null,
+            t8: null,
+            t9: null,
+            t10: null
+        };
+
+        // Chạy ngay khi tải trang
+        window.onload = function() {
+            renderDauVaoTab2();
+        };
+
+        function switchTab(tabIndex) {
+            const tabs = document.querySelectorAll('.tab-content');
+            const btns = document.querySelectorAll('.tab-btn');
+            tabs.forEach(tab => tab.classList.remove('active'));
+            btns.forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(`tab${tabIndex}`).classList.add('active');
+            btns[tabIndex - 1].classList.add('active');
+        }
+
+        function formatN(num) {
+            return Number(num).toLocaleString('vi-VN');
+        }
+
+        function getThongTinChungHTML() {
+            const ten = document.getElementById('sv_ten').value;
+            const mssv = document.getElementById('sv_mssv').value;
+            const dn = document.getElementById('dn_ten').value;
+            const dc = document.getElementById('dn_diachi').value;
+            return `
+                <div style="border-bottom: 2px solid var(--primary-red); padding-bottom:10px; margin-bottom:15px; text-align:left; font-size:12px; line-height: 1.6;">
+                    <strong>Sinh viên thực hành:</strong> ${ten} | <strong>MSSV:</strong> ${mssv}<br>
+                    <strong>Mô phỏng tại:</strong> ${dn} | <strong>Địa chỉ:</strong> ${dc}
+                </div>
+            `;
+        }
+
+        // Tải danh sách ô nhập số lượng cho Tab 2 tùy theo Quý hay Tháng
+        function changeChuKyTab2() {
+            CK = document.getElementById('t2_chuky').value;
+            if (CK === 'quy') {
+                soKy = 4;
+                kyNames = ['Quý 1', 'Quý 2', 'Quý 3', 'Quý 4', 'Cả năm'];
+            } else {
+                soKy = 12;
+                kyNames = ['Tháng 1', 'Tháng 2', 'Tháng 3', 'Tháng 4', 'Tháng 5', 'Tháng 6', 'Tháng 7', 'Tháng 8', 'Tháng 9', 'Tháng 10', 'Tháng 11', 'Tháng 12', 'Cả năm'];
+            }
+            renderDauVaoTab2();
+            if (document.getElementById('t3_lay_solieu').value === 'khong') renderDauVaoTab3();
+            if (document.getElementById('t4_lay_solieu').value === 'khong') renderDauVaoTab4();
+        }
+
+        function renderDauVaoTab2() {
+            let html = `<table><tr>`;
+            for (let i = 0; i < soKy; i++) {
+                html += `<th>${kyNames[i]}</th>`;
+            }
+            html += `</tr><tr>`;
+            
+            // Số liệu mẫu theo tình huống đề bài cho Quý
+            let defaultVals = [1000, 3000, 4000, 2000];
+            if (CK === 'thang') defaultVals = [300, 300, 400, 800, 1000, 1200, 1300, 1500, 1200, 800, 600, 600];
+
+            for (let i = 0; i < soKy; i++) {
+                let val = defaultVals[i] || 0;
+                html += `<td><input type="number" class="input-cell t2_sl_nhap" value="${val}" style="width:100%;"></td>`;
+            }
+            html += `</tr></table>`;
+            document.getElementById('t2_soluong_inputs').innerHTML = html;
+        }
+
+        function toggleT3Input() {
+            const lay = document.getElementById('t3_lay_solieu').value;
+            const container = document.getElementById('t3_nhap_tay_container');
+            if (lay === 'khong') {
+                container.style.display = 'block';
+                renderDauVaoTab3();
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function renderDauVaoTab3() {
+            let html = `<table><tr>`;
+            for (let i = 0; i < soKy; i++) html += `<th>${kyNames[i]}</th>`;
+            html += `</tr><tr>`;
+            for (let i = 0; i < soKy; i++) {
+                html += `<td><input type="number" class="input-cell t3_sl_nhap" value="1000" style="width:100%;"></td>`;
+            }
+            html += `</tr></table>`;
+            document.getElementById('t3_soluong_inputs').innerHTML = html;
+        }
+
+        function toggleT4Input() {
+            const lay = document.getElementById('t4_lay_solieu').value;
+            const container = document.getElementById('t4_nhap_tay_container');
+            if (lay === 'khong') {
+                container.style.display = 'block';
+                renderDauVaoTab4();
+            } else {
+                container.style.display = 'none';
+            }
+        }
+
+        function renderDauVaoTab4() {
+            let html = `<table><tr>`;
+            for (let i = 0; i < soKy; i++) html += `<th>${kyNames[i]}</th>`;
+            html += `</tr><tr>`;
+            for (let i = 0; i < soKy; i++) {
+                html += `<td><input type="number" class="input-cell t4_sl_nhap" value="1000" style="width:100%;"></td>`;
+            }
+            html += `</tr></table>`;
+            document.getElementById('t4_sanxuat_inputs').innerHTML = html;
+        }
+
+        // --- HÀM TÍNH TOÁN TAB 2 ---
+        function tinhDuToanTab2() {
+            const tenSp = document.getElementById('t2_tensp').value;
+            const dongia = parseFloat(document.getElementById('t2_dongia').value);
+            const vat = parseFloat(document.getElementById('t2_vat').value) / 100;
+            const noKyTruoc = parseFloat(document.getElementById('t2_no_ky_truoc').value);
+            const tyleThuNgay = parseFloat(document.getElementById('t2_tyle_thungay').value) / 100;
+
+            const inputs = document.querySelectorAll('.t2_sl_nhap');
+            let slTieuThu = [];
+            let tongSl = 0;
+            inputs.forEach(inp => {
+                let v = parseFloat(inp.value) || 0;
+                slTieuThu.push(v);
+                tongSl += v;
+            });
+
+            let doanhThu = [];
+            let thueVat = [];
+            let tongThanhToan = [];
+            let tongDoanhThu = 0;
+            let tongThue = 0;
+            let tongTt = 0;
+
+            for (let i = 0; i < soKy; i++) {
+                let dt = slTieuThu[i] * dongia;
+                let thue = dt * vat;
+                let tt = dt + thue;
+                doanhThu.push(dt);
+                thueVat.push(thue);
+                tongThanhToan.push(tt);
+                tongDoanhThu += dt;
+                tongThue += thue;
+                tongTt += tt;
+            }
+
+            // Lịch thu tiền
+            let lichThuTien = Array.from({length: soKy + 1}, () => Array(soKy).fill(0));
+            let tongThuCacKy = Array(soKy).fill(0);
+            
+            // Dòng 1: Thu nợ kỳ trước chuyển sang thu ngay ở kỳ 1
+            lichThuTien[0][0] = noKyTruoc;
+            tongThuCacKy[0] += noKyTruoc;
+
+            // Thu từ DT phát sinh các kỳ
+            for (let i = 0; i < soKy; i++) {
+                let tienPhaiThu = tongThanhToan[i];
+                let thuNgay = tienPhaiThu * tyleThuNgay;
+                let thuKySau = tienPhaiThu * (1 - tyleThuNgay);
+
+                lichThuTien[i + 1][i] = thuNgay; // Thu ngay tại kỳ đó
+                tongThuCacKy[i] += thuNgay;
+
+                if (i < soKy - 1) {
+                    lichThuTien[i + 1][i + 1] = thuKySau; // Thu ở kỳ tiếp theo
+                    tongThuCacKy[i + 1] += thuKySau;
+                }
+            }
+
+            let tongThuCaNam = tongThuCacKy.reduce((a, b) => a + b, 0);
+
+            // Lưu kết quả vào biến toàn cục
+            duLieuDuToan.t2 = {
+                tenSp, dongia, vat, noKyTruoc, tyleThuNgay, slTieuThu, tongSl,
+                doanhThu, thueVat, tongThanhToan, tongDoanhThu, tongThue, tongTt,
+                lichThuTien, tongThuCacKy, tongThuCaNam
+            };
+
+            // Render giao diện kết quả dự toán
+            let htmlHTML = getThongTinChungHTML() + `
+                <div class="report-header">
+                    <div class="report-title">BẢNG DỰ TOÁN TIÊU THỤ SẢN PHẨM & LỊCH THU TIỀN</div>
+                    <p>Sản phẩm: ${tenSp} | Đơn giá: ${formatN(dongia)}đ | Thuế suất GTGT: ${vat*100}%</p>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chỉ tiêu</th>
+                                ${kyNames.map(k => `<th>${k}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">1. Khối lượng sản phẩm tiêu thụ</td>
+                                ${slTieuThu.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongSl)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">2. Đơn giá bán (đ)</td>
+                                ${slTieuThu.map(() => `<td>${formatN(dongia)}</td>`).join('')}
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">3. Tổng doanh thu = (1)*(2)</td>
+                                ${doanhThu.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongDoanhThu)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">4. Thuế GTGT đầu ra</td>
+                                ${thueVat.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongThue)}</strong></td>
+                            </tr>
+                            <tr style="background-color: var(--light-yellow) !important;">
+                                <td class="text-left">5. Tổng thanh toán phải thu</td>
+                                ${tongThanhToan.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongTt)}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="report-header" style="margin-top: 25px;">
+                    <div class="report-title">KẾ HOẠCH DỰ TOÁN LỊCH THU TIỀN MẶT</div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chỉ tiêu</th>
+                                ${kyNames.map(k => `<th>${k}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">Nợ phải thu năm trước chuyển sang</td>
+                                <td>${formatN(noKyTruoc)}</td>
+                                ${Array(soKy-1).fill().map(() => `<td>0</td>`).join('')}
+                                <td><strong>${formatN(noKyTruoc)}</strong></td>
+                            </tr>
+                            ${Array(soKy).fill().map((_, rIdx) => {
+                                let rowSum = tongThanhToan[rIdx];
+                                return `
+                                    <tr>
+                                        <td class="text-left">Tiền thu được từ DT ${kyNames[rIdx]}</td>
+                                        ${Array(soKy).fill().map((_, cIdx) => `<td>${formatN(lichThuTien[rIdx+1][cIdx])}</td>`).join('')}
+                                        <td><strong>${formatN(rowSum)}</strong></td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                            <tr style="background-color: var(--light-blue) !important; font-weight: bold;">
+                                <td class="text-left">TỔNG TIỀN THU ĐƯỢC TRONG KỲ</td>
+                                ${tongThuCacKy.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongThuCaNam)}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const out = document.getElementById('t2_output');
+            out.innerHTML = htmlHTML;
+            out.style.display = 'block';
+            return htmlHTML;
+        }
+
+        // --- HÀM TÍNH TOÁN TAB 3 ---
+        function tinhDuToanTab3() {
+            let slTieuThu = [];
+            if (document.getElementById('t3_lay_solieu').value === 'co') {
+                if (!duLieuDuToan.t2) {
+                    alert('Vui lòng thực hiện lập dự toán tại Tab 2 trước để lấy số liệu đồng bộ!');
+                    switchTab(2);
+                    return;
+                }
+                slTieuThu = [...duLieuDuToan.t2.slTieuThu];
+            } else {
+                const inputs = document.querySelectorAll('.t3_sl_nhap');
+                inputs.forEach(inp => slTieuThu.push(parseFloat(inp.value) || 0));
+            }
+
+            const tyleTonCuoi = parseFloat(document.getElementById('t3_tyle_ton_cuoi').value);
+            const loaiTonCuoi = document.getElementById('t3_loai_ton_cuoi').value;
+            const tonDauNam = parseFloat(document.getElementById('t3_ton_dau_nam').value);
+            const tonCuoiNam = parseFloat(document.getElementById('t3_ton_cuoi_nam').value);
+
+            let tonCuoiCacKy = Array(soKy).fill(0);
+            let tonDauCacKy = Array(soKy).fill(0);
+            let canSanXuat = Array(soKy).fill(0);
+
+            // Tính tồn cuối kỳ
+            for (let i = 0; i < soKy; i++) {
+                if (i === soKy - 1) {
+                    tonCuoiCacKy[i] = tonCuoiNam;
+                } else {
+                    if (loaiTonCuoi === 'percent') {
+                        tonCuoiCacKy[i] = Math.round(slTieuThu[i + 1] * (tyleTonCuoi / 100));
+                    } else {
+                        tonCuoiCacKy[i] = tyleTonCuoi;
+                    }
+                }
+            }
+
+            // Tính tồn đầu kỳ
+            tonDauCacKy[0] = tonDauNam;
+            for (let i = 1; i < soKy; i++) {
+                tonDauCacKy[i] = tonCuoiCacKy[i - 1];
+            }
+
+            // Tính sản phẩm cần sản xuất
+            let tongSanXuat = 0;
+            for (let i = 0; i < soKy; i++) {
+                canSanXuat[i] = slTieuThu[i] + tonCuoiCacKy[i] - tonDauCacKy[i];
+                tongSanXuat += canSanXuat[i];
+            }
+
+            let tongTieuThu = slTieuThu.reduce((a, b) => a + b, 0);
+
+            duLieuDuToan.t3 = {
+                slTieuThu, tonCuoiCacKy, tonDauCacKy, canSanXuat, tongSanXuat, tonDauNam, tonCuoiNam
+            };
+
+            let htmlHTML = getThongTinChungHTML() + `
+                <div class="report-header">
+                    <div class="report-title">BẢNG DỰ TOÁN KHỐI LƯỢNG SẢN XUẤT THÀNH PHẨM</div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chỉ tiêu</th>
+                                ${kyNames.map(k => `<th>${k}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">1. Sản phẩm tiêu thụ kế hoạch</td>
+                                ${slTieuThu.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongTieuThu)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">2. Số lượng sản phẩm tồn kho cuối kỳ</td>
+                                ${tonCuoiCacKy.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tonCuoiNam)}</strong></td>
+                            </tr>
+                            <tr style="background-color: #FFFDE7 !important;">
+                                <td class="text-left">3. Tổng nhu cầu cần có = (1) + (2)</td>
+                                ${slTieuThu.map((v, i) => `<td>${formatN(v + tonCuoiCacKy[i])}</td>`).join('')}
+                                <td><strong>${formatN(tongTieuThu + tonCuoiNam)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">4. Lượng sản phẩm tồn kho đầu kỳ</td>
+                                ${tonDauCacKy.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tonDauNam)}</strong></td>
+                            </tr>
+                            <tr style="background-color: var(--light-blue) !important; font-weight: bold;">
+                                <td class="text-left">5. SỐ LƯỢNG THÀNH PHẨM CẦN SẢN XUẤT = (3) - (4)</td>
+                                ${canSanXuat.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongSanXuat)}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const out = document.getElementById('t3_output');
+            out.innerHTML = htmlHTML;
+            out.style.display = 'block';
+            return htmlHTML;
+        }
+
+        // --- HÀM TÍNH TOÁN TAB 4 ---
+        function tinhDuToanTab4() {
+            let canSanXuat = [];
+            if (document.getElementById('t4_lay_solieu').value === 'co') {
+                if (!duLieuDuToan.t3) {
+                    alert('Vui lòng lập dự toán tại Tab 3 trước để đồng bộ lượng cần sản xuất!');
+                    switchTab(3);
+                    return;
+                }
+                canSanXuat = [...duLieuDuToan.t3.canSanXuat];
+            } else {
+                const inputs = document.querySelectorAll('.t4_sl_nhap');
+                inputs.forEach(inp => canSanXuat.push(parseFloat(inp.value) || 0));
+            }
+
+            const dmNvl = parseFloat(document.getElementById('t4_dinh_muc_nvl').value);
+            const giaNvl = parseFloat(document.getElementById('t4_dongia_nvl').value);
+            const vat = parseFloat(document.getElementById('t4_vat_nvl').value) / 100;
+            const tonDau = parseFloat(document.getElementById('t4_ton_nvl_dau').value);
+            const tonCuoiNam = parseFloat(document.getElementById('t4_ton_nvl_cuoi').value);
+            const tyleTonNvl = parseFloat(document.getElementById('t4_tyle_ton_nvl').value) / 100;
+            const noDauNam = parseFloat(document.getElementById('t4_no_dau_nam').value);
+            const tyleTraNgay = parseFloat(document.getElementById('t4_tyle_tra_ngay').value) / 100;
+
+            let nhuCauNvl = [];
+            let tonCuoiKỳ = [];
+            let tonDauKỳ = [];
+            let canMuaNvl = [];
+            let triGiaMua = [];
+            let thueVat = [];
+            let thanhToan = [];
+
+            let tongNhuCau = 0;
+            let tongMuaNvl = 0;
+            let tongTriGia = 0;
+            let tongThue = 0;
+            let tongTt = 0;
+
+            // Nhu cầu NVL cho sản xuất
+            for (let i = 0; i < soKy; i++) {
+                let nc = canSanXuat[i] * dmNvl;
+                nhuCauNvl.push(nc);
+                tongNhuCau += nc;
+            }
+
+            // Tồn cuối kỳ NVL
+            for (let i = 0; i < soKy; i++) {
+                if (i === soKy - 1) {
+                    tonCuoiKỳ.push(tonCuoiNam);
+                } else {
+                    let tiepTheo = canSanXuat[i + 1] * dmNvl;
+                    tonCuoiKỳ.push(Math.round(tiepTheo * tyleTonNvl));
+                }
+            }
+
+            // Tồn đầu kỳ NVL
+            tonDauKỳ.push(tonDau);
+            for (let i = 1; i < soKy; i++) {
+                tonDauKỳ.push(tonCuoiKỳ[i - 1]);
+            }
+
+            // Khối lượng cần mua và các giá trị tài chính
+            for (let i = 0; i < soKy; i++) {
+                let mua = nhuCauNvl[i] + tonCuoiKỳ[i] - tonDauKỳ[i];
+                let tg = mua * giaNvl;
+                let thue = tg * vat;
+                let tt = tg + thue;
+
+                canMuaNvl.push(mua);
+                triGiaMua.push(tg);
+                thueVat.push(thue);
+                thanhToan.push(tt);
+
+                tongMuaNvl += mua;
+                tongTriGia += tg;
+                tongThue += thue;
+                tongTt += tt;
+            }
+
+            // Lịch thanh toán tiền mua NVL
+            let lichChiTien = Array.from({length: soKy + 1}, () => Array(soKy).fill(0));
+            let tongChiCacKy = Array(soKy).fill(0);
+
+            // Nợ năm trước thu xếp trả ngay kỳ 1
+            lichChiTien[0][0] = noDauNam;
+            tongChiCacKy[0] += noDauNam;
+
+            for (let i = 0; i < soKy; i++) {
+                let ttKyNay = thanhToan[i] * tyleTraNgay;
+                let ttKySau = thanhToan[i] * (1 - tyleTraNgay);
+
+                lichChiTien[i + 1][i] = ttKyNay;
+                tongChiCacKy[i] += ttKyNay;
+
+                if (i < soKy - 1) {
+                    lichChiTien[i + 1][i + 1] = ttKySau;
+                    tongChiCacKy[i + 1] += ttKySau;
+                }
+            }
+
+            let tongChiCaNam = tongChiCacKy.reduce((a, b) => a + b, 0);
+
+            duLieuDuToan.t4 = {
+                canSanXuat, dmNvl, giaNvl, vat, tonDau, tonCuoiNam, tyleTonNvl, noDauNam, tyleTraNgay,
+                nhuCauNvl, tonCuoiKỳ, tonDauKỳ, canMuaNvl, triGiaMua, thueVat, thanhToan,
+                tongNhuCau, tongMuaNvl, tongTriGia, tongThue, tongTt,
+                lichChiTien, tongChiCacKy, tongChiCaNam
+            };
+
+            let htmlHTML = getThongTinChungHTML() + `
+                <div class="report-header">
+                    <div class="report-title">BẢNG DỰ TOÁN CHI PHÍ NGUYÊN VẬT LIỆU TRỰC TIẾP</div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chỉ tiêu</th>
+                                ${kyNames.map(k => `<th>${k}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">1. Sản phẩm cần sản xuất</td>
+                                ${canSanXuat.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(canSanXuat.reduce((a, b)=>a+b, 0))}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">2. Định mức sử dụng NVL (kg/SP)</td>
+                                ${canSanXuat.map(() => `<td>${dmNvl}</td>`).join('')}
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">3. Nhu cầu NVL cho SX = (1) * (2)</td>
+                                ${nhuCauNvl.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongNhuCau)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">4. Lượng dự trữ NVL cuối kỳ kế hoạch</td>
+                                ${tonCuoiKỳ.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tonCuoiNam)}</strong></td>
+                            </tr>
+                            <tr style="background-color: #FFFDE7 !important;">
+                                <td class="text-left">5. Tổng nhu cầu NVL cần có = (3) + (4)</td>
+                                ${nhuCauNvl.map((v, i) => `<td>${formatN(v + tonCuoiKỳ[i])}</td>`).join('')}
+                                <td><strong>${formatN(tongNhuCau + tonCuoiNam)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">6. Lượng NVL tồn kho đầu kỳ</td>
+                                ${tonDauKỳ.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tonDau)}</strong></td>
+                            </tr>
+                            <tr style="background-color: var(--light-yellow) !important; font-weight: bold;">
+                                <td class="text-left">7. Dự toán NVL cần mua = (5) - (6)</td>
+                                ${canMuaNvl.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongMuaNvl)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">8. Định mức giá mua NVL (đ/kg)</td>
+                                ${canMuaNvl.map(() => `<td>${formatN(giaNvl)}</td>`).join('')}
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">9. Dự toán trị giá mua NVL = (7) * (8)</td>
+                                ${triGiaMua.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongTriGia)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">10. Thuế GTGT đầu vào</td>
+                                ${thueVat.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongThue)}</strong></td>
+                            </tr>
+                            <tr style="background-color: var(--light-blue) !important; font-weight: bold;">
+                                <td class="text-left">11. Tổng giá trị thanh toán tiền mua</td>
+                                ${thanhToan.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongTt)}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="report-header" style="margin-top:25px;">
+                    <div class="report-title">KẾ HOẠCH DỰ TOÁN CHI TRẢ TIỀN MUA NGUYÊN VẬT LIỆU</div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chỉ tiêu</th>
+                                ${kyNames.map(k => `<th>${k}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">Khoản nợ năm trước chuyển sang</td>
+                                <td>${formatN(noDauNam)}</td>
+                                ${Array(soKy-1).fill().map(() => `<td>0</td>`).join('')}
+                                <td><strong>${formatN(noDauNam)}</strong></td>
+                            </tr>
+                            ${Array(soKy).fill().map((_, rIdx) => {
+                                let rowSum = thanhToan[rIdx];
+                                return `
+                                    <tr>
+                                        <td class="text-left">Tiền mua trả từ NVL kỳ ${kyNames[rIdx]}</td>
+                                        ${Array(soKy).fill().map((_, cIdx) => `<td>${formatN(lichChiTien[rIdx+1][cIdx])}</td>`).join('')}
+                                        <td><strong>${formatN(rowSum)}</strong></td>
+                                    </tr>
+                                `;
+                            }).join('')}
+                            <tr style="background-color: var(--light-yellow) !important; font-weight: bold;">
+                                <td class="text-left">TỔNG TIỀN CHI TRẢ MUA HÀNG</td>
+                                ${tongChiCacKy.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tongChiCaNam)}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const out = document.getElementById('t4_output');
+            out.innerHTML = htmlHTML;
+            out.style.display = 'block';
+            return htmlHTML;
+        }
+
+        // --- HÀM TÍNH TOÁN TAB 5 ---
+        function tinhDuToanTab5() {
+            if (!duLieuDuToan.t3) {
+                alert('Vui lòng thực hiện lập Dự toán Sản xuất tại Tab 3 trước để đồng bộ sản lượng sản xuất!');
+                switchTab(3);
+                return;
+            }
+            const canSanXuat = duLieuDuToan.t3.canSanXuat;
+            const dinhMucTg = parseFloat(document.getElementById('t5_dinh_muc_tg').value);
+            const dongiaCong = parseFloat(document.getElementById('t5_dongia_cong').value);
+            const trichLuong = parseFloat(document.getElementById('t5_trich_luong').value) / 100;
+
+            let toggleThoiGian = [];
+            let luongNctt = [];
+            let trichTheoLuong = [];
+            let tongCpNctt = [];
+
+            let sumTg = 0, sumLuong = 0, sumTrich = 0, sumCp = 0;
+
+            for (let i = 0; i < soKy; i++) {
+                let tg = canSanXuat[i] * dinhMucTg;
+                let luong = tg * dongiaCong;
+                let trich = luong * trichLuong;
+                let cp = luong + trich;
+
+                toggleThoiGian.push(tg);
+                luongNctt.push(luong);
+                trichTheoLuong.push(trich);
+                tongCpNctt.push(cp);
+
+                sumTg += tg;
+                sumLuong += luong;
+                sumTrich += trich;
+                sumCp += cp;
+            }
+
+            duLieuDuToan.t5 = {
+                dinhMucTg, dongiaCong, trichLuong,
+                tongThoiGian: toggleThoiGian, luongNctt, trichTheoLuong, tongCpNctt,
+                sumTg, sumLuong, sumTrich, sumCp
+            };
+
+            let htmlHTML = getThongTinChungHTML() + `
+                <div class="report-header">
+                    <div class="report-title">BẢNG DỰ TOÁN CHI PHÍ NHÂN CÔNG TRỰC TIẾP</div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chỉ tiêu</th>
+                                ${kyNames.map(k => `<th>${k}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">1. Số lượng thành phẩm cần sản xuất (SP)</td>
+                                ${canSanXuat.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(canSanXuat.reduce((a,b)=>a+b, 0))}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">2. Định mức thời gian LĐTT (giờ/SP)</td>
+                                ${canSanXuat.map(() => `<td>${dinhMucTg}</td>`).join('')}
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">3. Dự toán tổng quỹ thời gian = (1) * (2) (giờ)</td>
+                                ${toggleThoiGian.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumTg)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">4. Đơn giá giờ công lao động (đ/giờ)</td>
+                                ${canSanXuat.map(() => `<td>${formatN(dongiaCong)}</td>`).join('')}
+                                <td>-</td>
+                            </tr>
+                            <tr style="background-color: #FFFDE7 !important;">
+                                <td class="text-left">5. Tổng chi phí lương CNTT = (3) * (4)</td>
+                                ${luongNctt.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumLuong)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">6. Kinh phí công đoàn & BHXH trích theo lương (${trichLuong*100}%)</td>
+                                ${trichTheoLuong.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumTrich)}</strong></td>
+                            </tr>
+                            <tr style="background-color: var(--light-blue) !important; font-weight: bold;">
+                                <td class="text-left">7. TỔNG CHI PHÍ NHÂN CÔNG TRỰC TIẾP = (5) + (6)</td>
+                                ${tongCpNctt.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumCp)}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const out = document.getElementById('t5_output');
+            out.innerHTML = htmlHTML;
+            out.style.display = 'block';
+            return htmlHTML;
+        }
+
+        // --- HÀM TÍNH TOÁN TAB 6 ---
+        function tinhDuToanTab6() {
+            if (!duLieuDuToan.t5) {
+                alert('Vui lòng thực hiện lập Dự toán Nhân công trực tiếp tại Tab 5 trước!');
+                switchTab(5);
+                return;
+            }
+            const tongThoiGian = duLieuDuToan.t5.tongThoiGian;
+            const dgBienPhi = parseFloat(document.getElementById('t6_dongia_bienphi').value);
+            const dinhPhiSxc = parseFloat(document.getElementById('t6_dinhphi_sxc').value);
+            const khauHao = parseFloat(document.getElementById('t6_khauhao').value);
+
+            let bienPhiSxc = [];
+            let tongCpSxc = [];
+            let sxcChiTienMat = [];
+
+            let sumBp = 0, sumDp = 0, sumTongSxc = 0, sumChiTm = 0;
+
+            for (let i = 0; i < soKy; i++) {
+                let bp = tongThoiGian[i] * dgBienPhi;
+                let cp = bp + dinhPhiSxc;
+                let chiTm = cp - khauHao;
+
+                bienPhiSxc.push(bp);
+                tongCpSxc.push(cp);
+                sxcChiTienMat.push(chiTm);
+
+                sumBp += bp;
+                sumDp += dinhPhiSxc;
+                sumTongSxc += cp;
+                sumChiTm += chiTm;
+            }
+
+            duLieuDuToan.t6 = {
+                dgBienPhi, dinhPhiSxc, khauHao,
+                bienPhiSxc, tongCpSxc, sxcChiTienMat,
+                sumBp, sumDp, sumTongSxc, sumChiTm
+            };
+
+            let htmlHTML = getThongTinChungHTML() + `
+                <div class="report-header">
+                    <div class="report-title">BẢNG DỰ TOÁN CHI PHÍ SẢN XUẤT CHUNG</div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chỉ tiêu</th>
+                                ${kyNames.map(k => `<th>${k}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">1. Tổng thời gian LĐTT dự toán (giờ)</td>
+                                ${tongThoiGian.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(duLieuDuToan.t5.sumTg)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">2. Đơn giá phân bổ biến phí SXC (đ/giờ)</td>
+                                ${tongThoiGian.map(() => `<td>${formatN(dgBienPhi)}</td>`).join('')}
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">3. Biến phí sản xuất chung dự toán</td>
+                                ${bienPhiSxc.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumBp)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">4. Định phí sản xuất chung dự toán</td>
+                                ${tongThoiGian.map(() => `<td>${formatN(dinhPhiSxc)}</td>`).join('')}
+                                <td><strong>${formatN(sumDp)}</strong></td>
+                            </tr>
+                            <tr style="background-color: var(--light-yellow) !important; font-weight: bold;">
+                                <td class="text-left">5. Tổng chi phí SXC dự toán = (3) + (4)</td>
+                                ${tongCpSxc.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumTongSxc)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">6. Trừ: Chi phí không bằng tiền (Khấu hao)</td>
+                                ${tongThoiGian.map(() => `<td>${formatN(khauHao)}</td>`).join('')}
+                                <td><strong>${formatN(khauHao * soKy)}</strong></td>
+                            </tr>
+                            <tr style="background-color: var(--light-blue) !important; font-weight: bold;">
+                                <td class="text-left">7. Dự toán tiền mặt chi phí SXC thực chi = (5) - (6)</td>
+                                ${sxcChiTienMat.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumChiTm)}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const out = document.getElementById('t6_output');
+            out.innerHTML = htmlHTML;
+            out.style.display = 'block';
+            return htmlHTML;
+        }
+
+        // --- QUẢN LÝ THÊM/XÓA TAB 7 ---
+        function addRowT7() {
+            const table = document.getElementById('t7_dinhphi_table').getElementsByTagName('tbody')[0];
+            const newRow = table.insertRow();
+            newRow.innerHTML = `
+                <td><input type="text" placeholder="Tên khoản mục định phí" style="width:100%; padding:4px;"></td>
+                <td><input type="number" value="10000000" style="width:100%; padding:4px; text-align:right;"></td>
+                <td style="text-align: center;"><button class="btn-action btn-red" style="padding: 2px 6px; font-size:11px;" onclick="deleteRowT7(this)">Xóa</button></td>
+            `;
+        }
+
+        function deleteRowT7(btn) {
+            const row = btn.parentNode.parentNode;
+            row.parentNode.removeChild(row);
+        }
+
+        // --- HÀM TÍNH TOÁN TAB 7 ---
+        function tinhDuToanTab7() {
+            if (!duLieuDuToan.t2) {
+                alert('Vui lòng lập Dự toán Tiêu thụ tại Tab 2 trước!');
+                switchTab(2);
+                return;
+            }
+            const slTieuThu = duLieuDuToan.t2.slTieuThu;
+            const dgBienPhi = parseFloat(document.getElementById('t7_dongia_bienphi').value);
+
+            // Tính định phí từ bảng động
+            const rows = document.querySelectorAll('#t7_dinhphi_table tbody tr');
+            let dsDinhPhi = [];
+            let tongDinhPhiMotKy = 0;
+            let khauHaoVaKhongChiTien = 0;
+
+            rows.forEach(row => {
+                let inputs = row.querySelectorAll('input');
+                let name = inputs[0].value || 'Khác';
+                let value = parseFloat(inputs[1].value) || 0;
+                dsDinhPhi.push({ name, value });
+                tongDinhPhiMotKy += value;
+
+                // Tự động bóc tách khấu hao dựa trên từ khóa nhập vào để khấu trừ chi tiền mặt
+                let txt = name.toLowerCase();
+                if (txt.includes('khau hao') || txt.includes('khấu hao')) {
+                    khauHaoVaKhongChiTien += value;
+                }
+            });
+
+            let bienPhiBhQldn = [];
+            let tongCpBhQldn = [];
+            let chiTienBhQldn = [];
+
+            let sumBp = 0, sumDp = 0, sumTong = 0, sumChiTien = 0;
+
+            for (let i = 0; i < soKy; i++) {
+                let bp = slTieuThu[i] * dgBienPhi;
+                let cp = bp + tongDinhPhiMotKy;
+                let chi = cp - khauHaoVaKhongChiTien;
+
+                bienPhiBhQldn.push(bp);
+                tongCpBhQldn.push(cp);
+                chiTienBhQldn.push(chi);
+
+                sumBp += bp;
+                sumDp += tongDinhPhiMotKy;
+                sumTong += cp;
+                sumChiTien += chi;
+            }
+
+            duLieuDuToan.t7 = {
+                dgBienPhi, dsDinhPhi, tongDinhPhiMotKy, khauHaoVaKhongChiTien,
+                bienPhiBhQldn, tongCpBhQldn, chiTienBhQldn,
+                sumBp, sumDp, sumTong, sumChiTien
+            };
+
+            let htmlHTML = getThongTinChungHTML() + `
+                <div class="report-header">
+                    <div class="report-title">BẢNG DỰ TOÁN CHI PHÍ BÁN HÀNG & QUẢN LÝ DOANH NGHIỆP</div>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chỉ tiêu</th>
+                                ${kyNames.map(k => `<th>${k}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">1. Số lượng sản phẩm tiêu thụ dự kiến</td>
+                                ${slTieuThu.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(duLieuDuToan.t2.tongSl)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">2. Đơn giá phân bổ biến phí BH&QLDN (đ/SP)</td>
+                                ${slTieuThu.map(() => `<td>${formatN(dgBienPhi)}</td>`).join('')}
+                                <td>-</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">3. Tổng biến phí BH & QLDN dự kiến</td>
+                                ${bienPhiBhQldn.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumBp)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">4. Định phí BH & QLDN phát sinh</td>
+                                ${slTieuThu.map(() => `<td>${formatN(tongDinhPhiMotKy)}</td>`).join('')}
+                                <td><strong>${formatN(sumDp)}</strong></td>
+                            </tr>
+                            ${dsDinhPhi.map(dp => `
+                                <tr>
+                                    <td class="text-left" style="padding-left:25px; font-weight:normal; color:#555;">+ ${dp.name}</td>
+                                    ${slTieuThu.map(() => `<td>${formatN(dp.value)}</td>`).join('')}
+                                    <td>${formatN(dp.value * soKy)}</td>
+                                </tr>
+                            `).join('')}
+                            <tr style="background-color: var(--light-yellow) !important; font-weight: bold;">
+                                <td class="text-left">5. Tổng chi phí BH & QLDN = (3) + (4)</td>
+                                ${tongCpBhQldn.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumTong)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">6. Trừ các yếu tố khấu hao / chi phí không chi bằng tiền</td>
+                                ${slTieuThu.map(() => `<td>${formatN(khauHaoVaKhongChiTien)}</td>`).join('')}
+                                <td><strong>${formatN(khauHaoVaKhongChiTien * soKy)}</strong></td>
+                            </tr>
+                            <tr style="background-color: var(--light-blue) !important; font-weight: bold;">
+                                <td class="text-left">7. Dòng tiền chi cho BH & QLDN thực tế = (5) - (6)</td>
+                                ${chiTienBhQldn.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumChiTien)}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const out = document.getElementById('t7_output');
+            out.innerHTML = htmlHTML;
+            out.style.display = 'block';
+            return htmlHTML;
+        }
+
+        // --- QUẢN LÝ THÊM/XÓA BẢNG CHI TIẾT DÒNG TIỀN PHỤ TAB 8 ---
+        function addRowT8(tableId) {
+            const table = document.getElementById(tableId).getElementsByTagName('tbody')[0];
+            const newRow = table.insertRow();
+            newRow.innerHTML = `
+                <td><input type="text" placeholder="Nội dung phát sinh..." style="width:100%; padding:3px;"></td>
+                <td><input type="number" value="10000000" style="width:100%; padding:3px; text-align:right;"></td>
+                <td style="text-align: center;"><button class="btn-action btn-red" style="padding: 1px 5px; font-size:10px;" onclick="deleteRowT7(this)">Xóa</button></td>
+            `;
+        }
+
+        // --- HÀM TÍNH TOÁN TAB 8 ---
+        function tinhDuToanTab8() {
+            // Kiểm tra các bảng nguồn
+            if (!duLieuDuToan.t2 || !duLieuDuToan.t4 || !duLieuDuToan.t5 || !duLieuDuToan.t6 || !duLieuDuToan.t7) {
+                alert('Vui lòng hoàn tất lập đầy đủ các tab dự toán chi phí trước (Từ Tab 2 -> Tab 7)!');
+                return;
+            }
+
+            const tonDauNam = parseFloat(document.getElementById('t8_ton_dau').value);
+            const tonToiThieu = parseFloat(document.getElementById('t8_ton_toithieu').value);
+            const laiSuatKy = parseFloat(document.getElementById('t8_laisuat').value) / 100;
+
+            // Tính khoản thu chi bổ sung ngoài hệ thống
+            let thuBoSung = 0;
+            document.querySelectorAll('#t8_thu_table tbody tr').forEach(row => {
+                thuBoSung += parseFloat(row.querySelectorAll('input')[1].value) || 0;
+            });
+
+            let chiBoSung = 0;
+            document.querySelectorAll('#t8_chi_table tbody tr').forEach(row => {
+                chiBoSung += parseFloat(row.querySelectorAll('input')[1].value) || 0;
+            });
+
+            let tienDauKy = Array(soKy).fill(0);
+            let tienThuKếHoạch = [...duLieuDuToan.t2.tongThuCacKy];
+            let tongKhaNangTien = Array(soKy).fill(0);
+
+            // Chi phí chi tiền
+            let chiNvl = [...duLieuDuToan.t4.tongChiCacKy];
+            let chiNctt = [...duLieuDuToan.t5.tongCpNctt];
+            let chiSxc = [...duLieuDuToan.t6.sxcChiTienMat];
+            let chiBhQldn = [...duLieuDuToan.t7.chiTienBhQldn];
+
+            let congChiTien = Array(soKy).fill(0);
+            let canDoiThuChi = Array(soKy).fill(0);
+
+            let vayMoi = Array(soKy).fill(0);
+            let traNoGoc = Array(soKy).fill(0);
+            let traLaiVay = Array(soKy).fill(0);
+            let duNoGocKỳTruoc = 0;
+            let duNoGocTheoKỳ = Array(soKy).fill(0);
+
+            let tienCuoiKy = Array(soKy).fill(0);
+
+            tienDauKy[0] = tonDauNam;
+
+            for (let i = 0; i < soKy; i++) {
+                if (i > 0) {
+                    tienDauKy[i] = tienCuoiKy[i - 1];
+                }
+
+                let thuKyNay = tienThuKếHoạch[i] + thuBoSung;
+                tongKhaNangTien[i] = tienDauKy[i] + thuKyNay;
+
+                congChiTien[i] = chiNvl[i] + chiNctt[i] + chiSxc[i] + chiBhQldn[i] + chiBoSung;
+                
+                // Cân đối thặng dư / (thâm hụt) trước vay trả
+                let chenhLech = tongKhaNangTien[i] - congChiTien[i];
+                canDoiThuChi[i] = chenhLech;
+
+                // Tính toán nghĩa vụ lãi vay phát sinh từ dư nợ đầu kỳ này
+                if (duNoGocKỳTruoc > 0) {
+                    traLaiVay[i] = duNoGocKỳTruoc * laiSuatKy;
+                } else {
+                    traLaiVay[i] = 0;
+                }
+
+                let tonSauLai = chenhLech - traLaiVay[i];
+
+                if (tonSauLai < tonToiThieu) {
+                    // Thiếu tiền -> Cần đi vay bổ sung
+                    let canVay = tonToiThieu - tonSauLai;
+                    vayMoi[i] = Math.ceil(canVay);
+                    duNoGocKỳTruoc += vayMoi[i];
+                    tienCuoiKy[i] = tonSauLai + vayMoi[i];
+                } else {
+                    // Thừa tiền -> Cân nhắc trả gốc trước hạn nếu có nợ
+                    if (duNoGocKỳTruoc > 0) {
+                        let khaNangTraGoc = tonSauLai - tonToiThieu;
+                        if (khaNangTraGoc >= duNoGocKỳTruoc) {
+                            traNoGoc[i] = duNoGocKỳTruoc;
+                            duNoGocKỳTruoc = 0;
+                        } else {
+                            traNoGoc[i] = Math.floor(khaNangTraGoc);
+                            duNoGocKỳTruoc -= traNoGoc[i];
+                        }
+                        tienCuoiKy[i] = tonSauLai - traNoGoc[i];
+                    } else {
+                        tienCuoiKy[i] = tonSauLai;
+                    }
+                }
+                duNoGocTheoKỳ[i] = duNoGocKỳTruoc;
+            }
+
+            // Tính tổng cộng cả năm
+            let sumThuTuBanHang = tienThuKếHoạch.reduce((a,b)=>a+b, 0);
+            let sumKhaNangTien = tonDauNam + sumThuTuBanHang + (thuBoSung*soKy);
+            let sumChiNvl = chiNvl.reduce((a,b)=>a+b, 0);
+            let sumChiNctt = chiNctt.reduce((a,b)=>a+b, 0);
+            let sumChiSxc = chiSxc.reduce((a,b)=>a+b, 0);
+            let sumChiBhQldn = chiBhQldn.reduce((a,b)=>a+b, 0);
+            let sumCongChi = sumChiNvl + sumChiNctt + sumChiSxc + sumChiBhQldn + (chiBoSung*soKy);
+            let sumCanDoi = sumKhaNangTien - sumCongChi;
+            let sumVay = vayMoi.reduce((a,b)=>a+b, 0);
+            let sumTraNo = traNoGoc.reduce((a,b)=>a+b, 0);
+            let sumTraLai = traLaiVay.reduce((a,b)=>a+b, 0);
+            let sumChenhLechTaiChinh = sumVay - sumTraNo - sumTraLai;
+
+            duLieuDuToan.t8 = {
+                tonDauNam, tonToiThieu, laiSuatKy, thuBoSung, chiBoSung,
+                tienDauKy, tienThuKếHoạch, tongKhaNangTien,
+                chiNvl, chiNctt, chiSxc, chiBhQldn, congChiTien, canDoiThuChi,
+                vayMoi, traNoGoc, traLaiVay, duNoGocTheoKỳ, tienCuoiKy,
+                sumThuTuBanHang, sumKhaNangTien, sumChiNvl, sumChiNctt, sumChiSxc, sumChiBhQldn, sumCongChi,
+                sumCanDoi, sumVay, sumTraNo, sumTraLai, sumChenhLechTaiChinh
+            };
+
+            let htmlHTML = getThongTinChungHTML() + `
+                <div class="report-header">
+                    <div class="report-title">BẢNG DỰ TOÁN LƯU CHUYỂN TIỀN MẶT</div>
+                    <p>Yêu cầu tồn cuối kỳ tối thiểu: ${formatN(tonToiThieu)}đ | Lãi suất vay: ${laiSuatKy*100}%/kỳ</p>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Chỉ tiêu</th>
+                                ${kyNames.map(k => `<th>${k}</th>`).join('')}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr style="font-weight: bold; background-color: #FFFDE7 !important;">
+                                <td class="text-left">1. Tiền mặt tồn quỹ đầu kỳ</td>
+                                ${tienDauKy.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tonDauNam)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">2. Tiền thu vào trong kỳ</td>
+                                ${tienThuKếHoạch.map((v,i) => `<td>${formatN(v + thuBoSung)}</td>`).join('')}
+                                <td><strong>${formatN(sumThuTuBanHang + (thuBoSung*soKy))}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">+ Thu từ bán hàng (Tab 2)</td>
+                                ${tienThuKếHoạch.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td>${formatN(sumThuTuBanHang)}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">+ Các khoản thu khác phát sinh</td>
+                                ${tienThuKếHoạch.map(() => `<td>${formatN(thuBoSung)}</td>`).join('')}
+                                <td>${formatN(thuBoSung * soKy)}</td>
+                            </tr>
+                            <tr style="font-weight: bold; background-color: var(--light-blue) !important;">
+                                <td class="text-left">3. Tổng khả năng tiền trong kỳ = (1) + (2)</td>
+                                ${tongKhaNangTien.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumKhaNangTien)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">4. Tiền chi ra trong kỳ</td>
+                                ${congChiTien.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumCongChi)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">+ Thanh toán mua NVLTT (Tab 4)</td>
+                                ${chiNvl.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td>${formatN(sumChiNvl)}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">+ Thanh toán tiền lương NCTT (Tab 5)</td>
+                                ${chiNctt.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td>${formatN(sumChiNctt)}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">+ Thanh toán chi phí SXC (Tab 6)</td>
+                                ${chiSxc.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td>${formatN(sumChiSxc)}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">+ Thanh toán chi phí BH & QLDN (Tab 7)</td>
+                                ${chiBhQldn.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td>${formatN(sumChiBhQldn)}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">+ Các khoản chi khác ngoài sản xuất</td>
+                                ${chiNvl.map(() => `<td>${formatN(chiBoSung)}</td>`).join('')}
+                                <td>${formatN(chiBoSung * soKy)}</td>
+                            </tr>
+                            <tr style="font-weight: bold; background-color: var(--light-yellow) !important;">
+                                <td class="text-left">5. Cân đối thu chi thặng dư / (Thâm hụt) = (3) - (4)</td>
+                                ${canDoiThuChi.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(sumCanDoi)}</strong></td>
+                            </tr>
+                            <tr style="font-weight: bold; color: var(--primary-blue);">
+                                <td class="text-left">6. Các nghiệp vụ vay và trả nợ tài chính</td>
+                                ${vayMoi.map((v, i) => `<td>${formatN(v - traNoGoc[i] - traLaiVay[i])}</td>`).join('')}
+                                <td><strong>${formatN(sumChenhLechTaiChinh)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">+ Vay ngắn hạn bổ sung</td>
+                                ${vayMoi.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td>${formatN(sumVay)}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">- Hoàn trả nợ gốc trước hạn</td>
+                                ${traNoGoc.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td>${formatN(sumTraNo)}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:20px;">- Chi phí trả lãi tiền vay phát sinh</td>
+                                ${traLaiVay.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td>${formatN(sumTraLai)}</td>
+                            </tr>
+                            <tr style="font-weight: bold; background-color: var(--light-red) !important; color: var(--primary-red); font-size:13px;">
+                                <td class="text-left">7. TIỀN QUỸ TỒN CUỐI KỲ DỰ TOÁN = (5) + (6)</td>
+                                ${tienCuoiKy.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td><strong>${formatN(tienCuoiKy[soKy - 1])}</strong></td>
+                            </tr>
+                            <tr style="font-style: italic; color:#666;">
+                                <td class="text-left">Dư nợ gốc cuối mỗi kỳ báo cáo</td>
+                                ${duNoGocTheoKỳ.map(v => `<td>${formatN(v)}</td>`).join('')}
+                                <td>-</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const out = document.getElementById('t8_output');
+            out.innerHTML = htmlHTML;
+            out.style.display = 'block';
+            return htmlHTML;
+        }
+
+        // --- HÀM TÍNH TOÁN TAB 9 ---
+        function tinhDuToanTab9() {
+            if (!duLieuDuToan.t8) {
+                alert('Vui lòng thực hiện lập các dự toán phía trước trước khi lập KQKD!');
+                return;
+            }
+
+            const thueSuat = parseFloat(document.getElementById('t9_thuesuat_tndn').value) / 100;
+
+            // Doanh thu từ Tab 2
+            const doanhThu = duLieuDuToan.t2.tongDoanhThu;
+
+            // Tính giá vốn hàng bán dựa trên định mức chi phí đơn vị
+            const dmNvl = duLieuDuToan.t4.dmNvl;
+            const giaNvl = duLieuDuToan.t4.giaNvl;
+            const chiPhiNvlDonVi = dmNvl * giaNvl;
+
+            const dmNcong = duLieuDuToan.t5.dinhMucTg;
+            const dgLuong = duLieuDuToan.t5.dongiaCong;
+            const tileTrich = duLieuDuToan.t5.trichLuong;
+            const chiPhiLuongDonVi = dmNcong * dgLuong * (1 + tileTrich);
+
+            // Chi phí sản xuất chung phân bổ trên đơn vị
+            const tongSanXuat = duLieuDuToan.t3.tongSanXuat;
+            const tongSxcVal = duLieuDuToan.t6.sumTongSxc;
+            const sxcDonVi = tongSxcVal / tongSanXuat;
+
+            // Giá thành sản xuất đầy đủ cho 1 đơn vị sản phẩm
+            const giaThanhDonVi = chiPhiNvlDonVi + chiPhiLuongDonVi + sxcDonVi;
+
+            // Lượng tiêu thụ tổng
+            const slTieuThu = duLieuDuToan.t2.tongSl;
+            const giaVonHangBan = slTieuThu * giaThanhDonVi;
+
+            const loiNhuanGop = doanhThu - giaVonHangBan;
+
+            // Chi phí bán hàng và QLDN từ Tab 7
+            const cpBhQldn = duLieuDuToan.t7.sumTong;
+
+            // Chi phí tài chính (lãi vay phát sinh) từ Tab 8
+            const cpTaiChinh = duLieuDuToan.t8.sumTraLai;
+
+            const loiNhuanThuan = loiNhuanGop - cpBhQldn - cpTaiChinh;
+            const thueTndn = loiNhuanThuan > 0 ? loiNhuanThuan * thueSuat : 0;
+            const loiNhuanSauThue = loiNhuanThuan - thueTndn;
+
+            duLieuDuToan.t9 = {
+                doanhThu, giaThanhDonVi, giaVonHangBan, loiNhuanGop, cpBhQldn, cpTaiChinh, loiNhuanThuan, thueTndn, loiNhuanSauThue, thueSuat, slTieuThu
+            };
+
+            let htmlHTML = getThongTinChungHTML() + `
+                <div class="report-header">
+                    <div class="report-title">BẢNG DỰ TOÁN KẾT QUẢ HOẠT ĐỘNG KINH DOANH (DỰ KIẾN)</div>
+                </div>
+                <div class="table-responsive">
+                    <table style="font-size:13px;">
+                        <thead>
+                            <tr>
+                                <th style="text-align:left;">Chỉ tiêu hoạt động kinh doanh</th>
+                                <th>Thuyết minh tính toán</th>
+                                <th>Số tiền kế hoạch (đồng)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">1. Doanh thu tiêu thụ sản phẩm</td>
+                                <td style="text-align:left;">Sản lượng ${formatN(slTieuThu)} SP * Đơn giá ${formatN(duLieuDuToan.t2.dongia)}đ</td>
+                                <td><strong>${formatN(doanhThu)}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">2. Giá vốn hàng bán</td>
+                                <td style="text-align:left;">Sản lượng ${formatN(slTieuThu)} SP * Giá thành đơn vị ${formatN(Math.round(giaThanhDonVi))}đ</td>
+                                <td style="color: var(--primary-red); font-weight:bold;">${formatN(Math.round(giaVonHangBan))}</td>
+                            </tr>
+                            <tr style="background-color: var(--light-yellow) !important; font-weight: bold; font-size:14px;">
+                                <td class="text-left">3. Lợi nhuận gộp từ hoạt động kinh doanh = (1) - (2)</td>
+                                <td style="text-align:left;">Biên lợi nhuận gộp đạt: ${((loiNhuanGop/doanhThu)*100).toFixed(2)}%</td>
+                                <td><strong>${formatN(Math.round(loiNhuanGop))}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">4. Chi phí bán hàng & Quản lý doanh nghiệp</td>
+                                <td style="text-align:left;">Tổng hợp định phí và biến phí phân bổ (Tab 7)</td>
+                                <td>${formatN(cpBhQldn)}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">5. Chi phí tài chính (Chi phí lãi vay)</td>
+                                <td style="text-align:left;">Lãi vay phát sinh theo kỳ điều hành quỹ (Tab 8)</td>
+                                <td>${formatN(cpTaiChinh)}</td>
+                            </tr>
+                            <tr style="background-color: var(--light-blue) !important; font-weight: bold;">
+                                <td class="text-left">6. Lợi nhuận kế toán trước thuế = (3) - (4) - (5)</td>
+                                <td style="text-align:left;">Lợi nhuận từ hoạt động lõi sản xuất kinh doanh</td>
+                                <td><strong>${formatN(Math.round(loiNhuanThuan))}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">7. Chi phí Thuế thu nhập doanh nghiệp (TNDN)</td>
+                                <td style="text-align:left;">Mức thuế suất quy định hiện hành: ${thueSuat*100}%</td>
+                                <td>${formatN(Math.round(thueTndn))}</td>
+                            </tr>
+                            <tr style="background-color: var(--light-red) !important; color: var(--primary-red); font-weight: bold; font-size:14px;">
+                                <td class="text-left">8. LỢI NHUẬN RÒNG SAU THUẾ TNDN = (6) - (7)</td>
+                                <td style="text-align:left;">Lợi nhuận tích lũy bổ sung nguồn vốn chủ sở hữu</td>
+                                <td><strong>${formatN(Math.round(loiNhuanSauThue))}</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const out = document.getElementById('t9_output');
+            out.innerHTML = htmlHTML;
+            out.style.display = 'block';
+            return htmlHTML;
+        }
+
+        // --- HÀM TÍNH TOÁN TAB 10 ---
+        function tinhDuToanTab10() {
+            if (!duLieuDuToan.t9) {
+                alert('Vui lòng lập Dự toán Kết quả kinh doanh tại Tab 9 trước!');
+                return;
+            }
+
+            // Lấy các số liệu liên kết
+            const tienCuoiNam = duLieuDuToan.t8.tienCuoiKy[soKy - 1];
+            const doanhThuHoànThành = duLieuDuToan.t2.tongThanhToan[soKy - 1];
+            const noPhaiThuKhachHang = doanhThuHoànThành * (1 - duLieuDuToan.t2.tyleThuNgay);
+
+            // Phải trả người bán NVL
+            const muaNvlCuoiKỳ = duLieuDuToan.t4.thanhToan[soKy - 1];
+            const noPhaiTraNguoiBan = muaNvlCuoiKỳ * (1 - duLieuDuToan.t4.tyleTraNgay);
+
+            // Dư nợ gốc vay cuối năm
+            const noVayNganHan = duLieuDuToan.t8.duNoGocTheoKỳ[soKy - 1];
+
+            // Giá trị tồn kho thành phẩm & NVL
+            const tonNvlKg = duLieuDuToan.t4.tonCuoiNam;
+            const giaNvl = duLieuDuToan.t4.giaNvl;
+            const hangTonKhoNvl = tonNvlKg * giaNvl;
+
+            const tonSpCuoi = duLieuDuToan.t3.tonCuoiNam;
+            const giaThanhDonVi = duLieuDuToan.t9.giaThanhDonVi;
+            const hangTonKhoThanhPham = tonSpCuoi * giaThanhDonVi;
+
+            const tongHangTonKho = hangTonKhoNvl + hangTonKhoThanhPham;
+
+            // Số liệu giả định cố định tài sản dài hạn
+            const taiSanCoDinhNguyenGia = 2500000000;
+            const haoMonLuyKe = 450000000 + (duLieuDuToan.t6.khauhao * soKy) + (duLieuDuToan.t7.khauHaoVaKhongChiTien * soKy);
+            const giaTriConLaiTscd = taiSanCoDinhNguyenGia - haoMonLuyKe;
+
+            const tongTaiSan = tienCuoiNam + noPhaiThuKhachHang + tongHangTonKho + giaTriConLaiTscd;
+
+            // Nguồn vốn chủ sở hữu đầu năm giả định
+            const vonDieuLe = 1500000000;
+            const loiNhuanSauThue = duLieuDuToan.t9.loiNhuanSauThue;
+            
+            // Cân đối kế toán bằng số dư tích lũy điều chỉnh tự động
+            const thuePhaiNopState = duLieuDuToan.t9.thueTndn;
+            const tongNoPhaiTra = noPhaiTraNguoiBan + noVayNganHan + thuePhaiNopState;
+            const loiNhuanTichLuyDauNam = tongTaiSan - vonDieuLe - tongNoPhaiTra - loiNhuanSauThue;
+            const tongNguonVon = tongNoPhaiTra + vonDieuLe + loiNhuanTichLuyDauNam + loiNhuanSauThue;
+
+            duLieuDuToan.t10 = {
+                tienCuoiNam, noPhaiThuKhachHang, tongHangTonKho, hangTonKhoNvl, hangTonKhoThanhPham,
+                giaTriConLaiTscd, taiSanCoDinhNguyenGia, haoMonLuyKe, tongTaiSan,
+                noPhaiTraNguoiBan, noVayNganHan, thuePhaiNopState, tongNoPhaiTra,
+                vonDieuLe, loiNhuanTichLuyDauNam, loiNhuanSauThue, tongNguonVon
+            };
+
+            let htmlHTML = getThongTinChungHTML() + `
+                <div class="report-header">
+                    <div class="report-title">BẢNG CÂN ĐỐI TÀI CHÍNH DỰ KIẾN KẾ HOẠCH BÁO CÁO</div>
+                </div>
+                <div class="table-responsive">
+                    <table style="font-size: 13px;">
+                        <thead>
+                            <tr style="background-color: #0D47A1 !important; color: white;">
+                                <th style="text-align:left; width: 45%;">TÀI SẢN / CHỈ TIÊU KẾ TOÁN</th>
+                                <th style="width: 20%;">Số tiền (đồng)</th>
+                                <th style="text-align:left; width: 45%;">NGUỒN VỐN / CHỨNG TỪ</th>
+                                <th style="width: 20%;">Số tiền (đồng)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="text-left">A. TÀI SẢN NGẮN HẠN</td>
+                                <td><strong>${formatN(Math.round(tienCuoiNam + noPhaiThuKhachHang + tongHangTonKho))}</strong></td>
+                                <td class="text-left">A. NỢ PHẢI TRẢ</td>
+                                <td><strong>${formatN(Math.round(tongNoPhaiTra))}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">1. Tiền và các khoản tương đương tiền</td>
+                                <td>${formatN(Math.round(tienCuoiNam))}</td>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">1. Phải trả người bán vật liệu</td>
+                                <td>${formatN(Math.round(noPhaiTraNguoiBan))}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">2. Phải thu ngắn hạn của khách hàng</td>
+                                <td>${formatN(Math.round(noPhaiThuKhachHang))}</td>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">2. Vay ngắn hạn ngân hàng</td>
+                                <td>${formatN(Math.round(noVayNganHan))}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">3. Hàng tồn kho dự trữ tích lũy</td>
+                                <td>${formatN(Math.round(tongHangTonKho))}</td>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">3. Thuế TNDN phải nộp Nhà nước</td>
+                                <td>${formatN(Math.round(thuePhaiNopState))}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:30px; font-style:italic; font-weight:normal; color:#666;">+ Tồn kho nguyên vật liệu</td>
+                                <td style="color:#666;">${formatN(Math.round(hangTonKhoNvl))}</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:30px; font-style:italic; font-weight:normal; color:#666;">+ Tồn kho thành phẩm điều hòa</td>
+                                <td style="color:#666;">${formatN(Math.round(hangTonKhoThham = hangTonKhoThanhPham))}</td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left">B. TÀI SẢN DÀI HẠN</td>
+                                <td><strong>${formatN(Math.round(giaTriConLaiTscd))}</strong></td>
+                                <td class="text-left">B. VỐN CHỦ SỞ HỮU</td>
+                                <td><strong>${formatN(Math.round(vonDieuLe + loiNhuanTichLuyDauNam + loiNhuanSauThue))}</strong></td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">1. Nguyên giá tài sản cố định TSCĐ</td>
+                                <td>${formatN(taiSanCoDinhNguyenGia)}</td>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">1. Vốn đầu tư của chủ sở hữu</td>
+                                <td>${formatN(vonDieuLe)}</td>
+                            </tr>
+                            <tr>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">2. Giá trị hao mòn lũy kế trừ bớt</td>
+                                <td style="color:var(--primary-red);">-${formatN(Math.round(haoMonLuyKe))}</td>
+                                <td class="text-left" style="padding-left:15px; font-weight:normal;">2. Lợi nhuận sau thuế chưa phân bổ</td>
+                                <td>${formatN(Math.round(loiNhuanTichLuyDauNam + loiNhuanSauThue))}</td>
+                            </tr>
+                            <tr style="background-color: var(--light-blue) !important; font-weight: bold; font-size:14px; border-top: 2px solid #000;">
+                                <td class="text-left">TỔNG CỘNG TÀI SẢN</td>
+                                <td style="color: var(--primary-blue);">${formatN(Math.round(tongTaiSan))}</td>
+                                <td class="text-left">TỔNG CỘNG NGUỒN VỐN</td>
+                                <td style="color: var(--primary-blue);">${formatN(Math.round(tongNguonVon))}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            const out = document.getElementById('t10_output');
+            out.innerHTML = htmlHTML;
+            out.style.display = 'block';
+            return htmlHTML;
+        }
+
+        // --- ĐIỀU HƯỚNG TỪ CÁC TAB KINH DOANH SANG TRUNG TÂM BÁO CÁO TAB 11 ---
+        function chuyenSangTab11(reportValue) {
+            // Kích hoạt hiển thị Tab 11
+            switchTab(11);
+            
+            // Cập nhật giá trị vào hộp chọn select
+            const sel = document.getElementById('t11_select_report');
+            sel.value = reportValue;
+            
+            // Gọi hàm render nội dung tương ứng lên vùng xem trước in ấn
+            hienThiBaoCaoDaChon();
+        }
+
+        // --- HÀM THỰC THI HIỂN THỊ DỮ LIỆU TẠI TAB 11 ---
+        function hienThiBaoCaoDaChon() {
+            const rType = document.getElementById('t11_select_report').value;
+            const printArea = document.getElementById('t11_print_area');
+
+            if (!rType) {
+                printArea.innerHTML = `<p style="color: gray; text-align: center; font-style: italic;">Nội dung báo cáo chuẩn hóa sẽ hiển thị tại đây khi được kích hoạt lập báo cáo.</p>`;
+                return;
+            }
+
+            let reportHTML = "";
+
+            // Kiểm tra và tự động trigger hàm lập dữ liệu gốc tương ứng nếu sinh viên quên bấm nút lập dự toán ở tab trước
+            if (rType === "tab2_baocao") {
+                tinhDuToanTab2(); // Gọi chạy tính toán để nạp biến toàn cục
+                if (duLieuDuToan.t2) reportHTML = document.getElementById('t2_output').innerHTML;
+            } else if (rType === "tab3_baocao") {
+                if (!duLieuDuToan.t2) tinhDuToanTab2();
+                tinhDuToanTab3();
+                if (duLieuDuToan.t3) reportHTML = document.getElementById('t3_output').innerHTML;
+            } else if (rType === "tab4_baocao") {
+                if (!duLieuDuToan.t3) { if (!duLieuDuToan.t2) tinhDuToanTab2(); tinhDuToanTab3(); }
+                tinhDuToanTab4();
+                if (duLieuDuToan.t4) reportHTML = document.getElementById('t4_output').innerHTML;
+            } else if (rType === "tab5_baocao") {
+                if (!duLieuDuToan.t3) { if (!duLieuDuToan.t2) tinhDuToanTab2(); tinhDuToanTab3(); }
+                tinhDuToanTab5();
+                if (duLieuDuToan.t5) reportHTML = document.getElementById('t5_output').innerHTML;
+            } else if (rType === "tab6_baocao") {
+                if (!duLieuDuToan.t5) { if (!duLieuDuToan.t3) { if (!duLieuDuToan.t2) tinhDuToanTab2(); tinhDuToanTab3(); } tinhDuToanTab5(); }
+                tinhDuToanTab6();
+                if (duLieuDuToan.t6) reportHTML = document.getElementById('t6_output').innerHTML;
+            } else if (rType === "tab7_baocao") {
+                if (!duLieuDuToan.t2) tinhDuToanTab2();
+                tinhDuToanTab7();
+                if (duLieuDuToan.t7) reportHTML = document.getElementById('t7_output').innerHTML;
+            } else if (rType === "tab8_baocao") {
+                // Kích hoạt chuỗi nạp dữ liệu liên đới bắt buộc
+                if (!duLieuDuToan.t2) tinhDuToanTab2();
+                if (!duLieuDuToan.t3) tinhDuToanTab3();
+                if (!duLieuDuToan.t4) tinhDuToanTab4();
+                if (!duLieuDuToan.t5) tinhDuToanTab5();
+                if (!duLieuDuToan.t6) tinhDuToanTab6();
+                if (!duLieuDuToan.t7) tinhDuToanTab7();
+                tinhDuToanTab8();
+                if (duLieuDuToan.t8) reportHTML = document.getElementById('t8_output').innerHTML;
+            } else if (rType === "tab9_baocao") {
+                if (!duLieuDuToan.t8) {
+                    if (!duLieuDuToan.t2) tinhDuToanTab2();
+                    if (!duLieuDuToan.t3) tinhDuToanTab3();
+                    if (!duLieuDuToan.t4) tinhDuToanTab4();
+                    if (!duLieuDuToan.t5) tinhDuToanTab5();
+                    if (!duLieuDuToan.t6) tinhDuToanTab6();
+                    if (!duLieuDuToan.t7) tinhDuToanTab7();
+                    tinhDuToanTab8();
+                }
+                tinhDuToanTab9();
+                if (duLieuDuToan.t9) reportHTML = document.getElementById('t9_output').innerHTML;
+            } else if (rType === "tab10_baocao") {
+                if (!duLieuDuToan.t9) {
+                    if (!duLieuDuToan.t2) tinhDuToanTab2();
+                    if (!duLieuDuToan.t3) tinhDuToanTab3();
+                    if (!duLieuDuToan.t4) tinhDuToanTab4();
+                    if (!duLieuDuToan.t5) tinhDuToanTab5();
+                    if (!duLieuDuToan.t6) tinhDuToanTab6();
+                    if (!duLieuDuToan.t7) tinhDuToanTab7();
+                    if (!duLieuDuToan.t8) tinhDuToanTab8();
+                    tinhDuToanTab9();
+                }
+                tinhDuToanTab10();
+                if (duLieuDuToan.t10) reportHTML = document.getElementById('t10_output').innerHTML;
+            }
+
+            if (reportHTML) {
+                printArea.innerHTML = reportHTML;
+            } else {
+                printArea.innerHTML = `<p style="color: var(--primary-red); text-align: center; font-weight: bold;">Có lỗi xảy ra khi trích xuất hoặc chưa nạp đủ dữ liệu cơ sở!</p>`;
+            }
+        }
+
+        // --- HÀM GỌI IN/XUẤT PDF ---
+        function inBaoCaoPDF() {
+            const rType = document.getElementById('t11_select_report').value;
+            if (!rType) {
+                alert("Vui lòng chọn loại báo cáo nghiệp vụ cần in trước khi thực hiện xuất bản!");
+                return;
+            }
+            
+            // Đảm bảo dữ liệu mới nhất được render lên vùng in trước khi ra lệnh in của Browser
+            hienThiBaoCaoDaChon();
+            
+            // Kích hoạt lệnh in hệ thống
+            window.print();
+        }
+    </script>
+</body>
+</html>
